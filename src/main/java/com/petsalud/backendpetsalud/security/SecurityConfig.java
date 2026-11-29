@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.http.HttpMethod;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -32,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/registro", "/api/login").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/veterinario/**").hasAnyAuthority("VETERINARIO", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/expedientes/**").hasAnyAuthority("VETERINARIO", "ADMIN")
                         .anyRequest().authenticated()
                 )
                 .userDetailsService(usuarioDetailsService)
