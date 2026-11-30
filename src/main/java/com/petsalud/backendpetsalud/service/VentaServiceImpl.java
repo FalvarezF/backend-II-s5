@@ -38,18 +38,19 @@ public class VentaServiceImpl implements VentaService {
             throw new IllegalArgumentException("Algunos productos no fueron encontrados");
         }
 
-        BigDecimal total = BigDecimal.ZERO;
-        for (Producto producto : productos) {
+       for (Producto producto : productos) {
             if (producto.getStock() <= 0) {
-                throw new IllegalArgumentException("El producto " + producto.getNombre() + " no tiene stock disponible");
+                throw new IllegalArgumentException(
+                        "El producto " + producto.getNombre() + " no tiene stock disponible");
             }
-            // Restar stock
-            producto.setStock(producto.getStock() - 1);
-            productoRepository.save(producto);
-
-            total = total.add(producto.getPrecio());
         }
 
+        BigDecimal total = BigDecimal.ZERO;
+        for (Producto producto : productos) {
+            producto.setStock(producto.getStock() - 1);
+            productoRepository.save(producto);
+            total = total.add(producto.getPrecio());
+        }
         Venta venta = Venta.builder()
                 .usuario(usuario)
                 .productos(productos)
