@@ -3,6 +3,7 @@ package com.petsalud.backendpetsalud.service;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.exception.MascotaDuplicadaException;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -42,9 +44,14 @@ class MascotaServiceImplTest {
     @Test
     void registraMascotaConElPropietarioSolicitado() {
         Usuario propietario = Usuario.builder().id(1L).rol(Rol.CLIENTE).build();
-        Mascota mascota = Mascota.builder().nombre("Luna").especie("Canina").build();
+        Mascota mascota = Mascota.builder()
+                .nombre("Luna")
+                .especie("Canina")
+                .microchip(" 0123456789 ")
+                .build();
 
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(propietario));
+        when(mascotaRepository.existsByMicrochip("0123456789")).thenReturn(false);
         when(mascotaRepository.save(any(Mascota.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
 
@@ -57,7 +64,39 @@ class MascotaServiceImplTest {
         assertSame(propietario, guardada.getPropietario());
         assertEquals("Luna", guardada.getNombre());
         assertEquals("Canina", guardada.getEspecie());
+        assertEquals("0123456789", guardada.getMicrochip());
         assertSame(guardada, resultado);
+    }
+
+    @Test
+    void rechazaElRegistroCuandoElMicrochipYaEstaRegistrado() {
+        Usuario propietario = Usuario.builder().id(1L).rol(Rol.CLIENTE).build();
+        Mascota mascota = Mascota.builder().nombre("Luna").microchip("0123456789").build();
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(propietario));
+        when(mascotaRepository.existsByMicrochip("0123456789")).thenReturn(true);
+
+        MascotaDuplicadaException error = assertThrows(
+                MascotaDuplicadaException.class,
+                () -> mascotaService.registrarMascota(mascota, 1L)
+        );
+
+        assertEquals("Ya existe una mascota con ese microchip", error.getMessage());
+        verify(mascotaRepository, never()).save(any(Mascota.class));
+    }
+
+    @Test
+    void permiteRegistrarMascotaSinMicrochipYNormalizaElValorVacio() {
+        Usuario propietario = Usuario.builder().id(1L).rol(Rol.CLIENTE).build();
+        Mascota mascota = Mascota.builder().nombre("Luna").microchip("  ").build();
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(propietario));
+        when(mascotaRepository.save(any(Mascota.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Mascota resultado = mascotaService.registrarMascota(mascota, 1L);
+
+        assertNull(resultado.getMicrochip());
+        verify(mascotaRepository, never()).existsByMicrochip(any());
+        verify(mascotaRepository).save(mascota);
     }
 
     @Test
@@ -85,12 +124,14 @@ class MascotaServiceImplTest {
         Mascota cambios = Mascota.builder()
                 .nombre("Luna")
                 .especie("Canina")
+                .microchip(" 0123456789 ")
                 .raza("Mestiza")
                 .fechaNacimiento(fechaNacimiento)
                 .sexo("Hembra")
                 .build();
 
         when(mascotaRepository.findById(10L)).thenReturn(Optional.of(mascota));
+        when(mascotaRepository.existsByMicrochipAndIdNot("0123456789", 10L)).thenReturn(false);
         when(mascotaRepository.save(any(Mascota.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
 
@@ -100,6 +141,7 @@ class MascotaServiceImplTest {
         assertSame(mascota, resultado);
         assertEquals("Luna", resultado.getNombre());
         assertEquals("Canina", resultado.getEspecie());
+        assertEquals("0123456789", resultado.getMicrochip());
         assertEquals("Mestiza", resultado.getRaza());
         assertEquals(fechaNacimiento, resultado.getFechaNacimiento());
         assertEquals("Hembra", resultado.getSexo());
@@ -108,6 +150,23 @@ class MascotaServiceImplTest {
         assertEquals(List.of(ficha), resultado.getExpedientesMedicos());
         assertSame(resultado, cita.getMascota());
         assertSame(resultado, ficha.getMascota());
+    }
+
+    @Test
+    void rechazaLaActualizacionCuandoOtraMascotaYaTieneElMicrochip() {
+        Mascota mascota = Mascota.builder().id(10L).microchip("111").build();
+        Mascota cambios = Mascota.builder().microchip("222").build();
+        when(mascotaRepository.findById(10L)).thenReturn(Optional.of(mascota));
+        when(mascotaRepository.existsByMicrochipAndIdNot("222", 10L)).thenReturn(true);
+
+        MascotaDuplicadaException error = assertThrows(
+                MascotaDuplicadaException.class,
+                () -> mascotaService.actualizarMascota(10L, cambios)
+        );
+
+        assertEquals("Ya existe una mascota con ese microchip", error.getMessage());
+        assertEquals("111", mascota.getMicrochip());
+        verify(mascotaRepository, never()).save(any(Mascota.class));
     }
 
     @Test

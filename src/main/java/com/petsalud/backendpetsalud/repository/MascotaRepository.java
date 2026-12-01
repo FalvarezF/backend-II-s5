@@ -9,4 +9,8 @@ import java.util.List;
 @Repository
 public interface MascotaRepository extends JpaRepository<Mascota, Long> {
     List<Mascota> findByPropietarioId(Long propietarioId);
+
+    boolean existsByMicrochip(String microchip);
+
+    boolean existsByMicrochipAndIdNot(String microchip, Long id);
 }

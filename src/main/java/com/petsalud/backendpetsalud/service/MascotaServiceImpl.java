@@ -2,9 +2,9 @@ package com.petsalud.backendpetsalud.service;
 
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.entity.Usuario;
+import com.petsalud.backendpetsalud.exception.MascotaDuplicadaException;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
-import com.petsalud.backendpetsalud.service.MascotaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +25,9 @@ public class MascotaServiceImpl implements MascotaService {
         Usuario propietario = usuarioRepository.findById(propietarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Propietario no encontrado"));
 
+        String microchip = normalizarMicrochip(mascota.getMicrochip());
+        validarMicrochipDisponible(microchip, null);
+        mascota.setMicrochip(microchip);
         mascota.setPropietario(propietario);
         return mascotaRepository.save(mascota);
     }
@@ -37,13 +40,36 @@ public class MascotaServiceImpl implements MascotaService {
     @Override
     public Mascota actualizarMascota(Long id, Mascota mascotaActualizada) {
         return mascotaRepository.findById(id).map(mascota -> {
+            String microchip = normalizarMicrochip(mascotaActualizada.getMicrochip());
+            validarMicrochipDisponible(microchip, id);
             mascota.setNombre(mascotaActualizada.getNombre());
             mascota.setEspecie(mascotaActualizada.getEspecie());
+            mascota.setMicrochip(microchip);
             mascota.setRaza(mascotaActualizada.getRaza());
             mascota.setFechaNacimiento(mascotaActualizada.getFechaNacimiento());
             mascota.setSexo(mascotaActualizada.getSexo());
             return mascotaRepository.save(mascota);
         }).orElseThrow(() -> new IllegalArgumentException("Mascota no encontrada"));
+    }
+
+    private String normalizarMicrochip(String microchip) {
+        if (microchip == null || microchip.isBlank()) {
+            return null;
+        }
+        return microchip.trim();
+    }
+
+    private void validarMicrochipDisponible(String microchip, Long mascotaId) {
+        if (microchip == null) {
+            return;
+        }
+
+        boolean yaRegistrado = mascotaId == null
+                ? mascotaRepository.existsByMicrochip(microchip)
+                : mascotaRepository.existsByMicrochipAndIdNot(microchip, mascotaId);
+        if (yaRegistrado) {
+            throw new MascotaDuplicadaException("Ya existe una mascota con ese microchip");
+        }
     }
 
     @Override

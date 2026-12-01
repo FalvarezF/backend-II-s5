@@ -25,6 +25,9 @@ public class Mascota {
 
     private String especie;
 
+    @Column(unique = true)
+    private String microchip;
+
     private String raza;
 
     private LocalDate fechaNacimiento;
