@@ -47,6 +47,11 @@ public class ExpedienteMedicoServiceImpl implements ExpedienteMedicoService {
     }
 
     @Override
+    public List<ExpedienteMedico> listarTodosLosRegistros() {
+        return expedienteMedicoRepository.findAll();
+    }
+
+    @Override
     public List<ExpedienteMedico> listarRegistrosPorMascota(Long mascotaId) {
         return expedienteMedicoRepository.findByMascotaId(mascotaId);
     }

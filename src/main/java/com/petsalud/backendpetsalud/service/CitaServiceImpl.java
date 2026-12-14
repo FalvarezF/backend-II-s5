@@ -78,6 +78,11 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    public List<Cita> listarTodasLasCitas() {
+        return citaRepository.findAll();
+    }
+
+    @Override
     public Cita actualizarEstadoCita(Long id, String nuevoEstado) {
         Cita cita = citaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada"));
