@@ -1,6 +1,8 @@
 package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.entity.Cita;
+import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.exception.ConflictoHorarioException;
 import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.exception.SolicitudInvalidaException;
@@ -64,7 +66,28 @@ class CitaControllerTest {
                         .param("fechaHora", fechaHora.toString())
                         .param("motivo", "Control"))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", containsString("/api/citas/12")));
+                .andExpect(header().string("Location", containsString("/api/citas/12")))
+                .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/citas/12"));
+    }
+
+    @Test
+    void obtenerCitaIncluyeEnlacesARecursosRelacionados() throws Exception {
+        Cita cita = Cita.builder()
+                .id(12L)
+                .mascota(Mascota.builder().id(3L).build())
+                .veterinario(Usuario.builder().id(2L).build())
+                .build();
+        when(citaService.obtenerCitaPorId(12L)).thenReturn(Optional.of(cita));
+
+        mockMvc.perform(get("/api/citas/12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.links[0].rel").value("self"))
+                .andExpect(jsonPath("$.links[1].rel").value("mascota"))
+                .andExpect(jsonPath("$.links[1].href").value("http://localhost/api/mascotas/3"))
+                .andExpect(jsonPath("$.links[2].rel").value("expedientes"))
+                .andExpect(jsonPath("$.links[2].href").value("http://localhost/api/expedientes/mascota/3"))
+                .andExpect(jsonPath("$.links[3].rel").value("veterinario"))
+                .andExpect(jsonPath("$.links[3].href").value("http://localhost/api/usuarios/2"));
     }
 
     @Test
@@ -124,7 +147,9 @@ class CitaControllerTest {
 
         mockMvc.perform(get("/api/citas/mascota/3"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.links[0].rel").value("self"))
+                .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/citas/mascota/3"));
     }
 
     @Test

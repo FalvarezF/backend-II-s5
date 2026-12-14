@@ -65,7 +65,9 @@ class MascotaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.nombre").value("Luna"))
-                .andExpect(jsonPath("$.especie").value("Canina"));
+                .andExpect(jsonPath("$.especie").value("Canina"))
+                .andExpect(jsonPath("$.links[0].rel").value("self"))
+                .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/mascotas/10"));
 
         ArgumentCaptor<Mascota> captor = ArgumentCaptor.forClass(Mascota.class);
         verify(mascotaService).registrarMascota(captor.capture(), eq(1L));
@@ -128,7 +130,9 @@ class MascotaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.nombre").value("Luna"))
-                .andExpect(jsonPath("$.especie").value("Canina"));
+                .andExpect(jsonPath("$.especie").value("Canina"))
+                .andExpect(jsonPath("$.links[0].rel").value("self"))
+                .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/mascotas/10"));
 
         verify(mascotaService).obtenerMascotaPorId(10L);
     }
@@ -185,9 +189,11 @@ class MascotaControllerTest {
 
         mockMvc.perform(get("/api/mascotas/propietario/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].nombre").value("Luna"))
-                .andExpect(jsonPath("$[1].nombre").value("Simba"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].nombre").value("Luna"))
+                .andExpect(jsonPath("$.content[0].links[0].rel").value("self"))
+                .andExpect(jsonPath("$.content[0].links[0].href").value("http://localhost/api/mascotas/10"))
+                .andExpect(jsonPath("$.content[1].nombre").value("Simba"));
 
         verify(mascotaService).listarMascotasPorPropietario(1L);
     }
@@ -198,7 +204,9 @@ class MascotaControllerTest {
 
         mockMvc.perform(get("/api/mascotas/propietario/1"))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.links[0].rel").value("self"))
+                .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/mascotas/propietario/1"));
 
         verify(mascotaService).listarMascotasPorPropietario(1L);
     }
