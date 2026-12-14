@@ -2,6 +2,11 @@ package com.petsalud.backendpetsalud.controller;
 
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +26,19 @@ public class ExpedienteMedicoController {
             @RequestBody ExpedienteMedico registro) {
         ExpedienteMedico nuevoRegistro = expedienteMedicoService.agregarRegistro(mascotaId, veterinarioId, registro);
         return ResponseEntity.ok(nuevoRegistro);
+    }
+
+    @Operation(
+        summary = "Listar todos los expedientes médicos",
+        description = "Devuelve todos los expedientes registrados."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de expedientes obtenida")
+    })
+    @GetMapping
+    public ResponseEntity<List<ExpedienteMedico>> listarTodosLosRegistros() {
+        List<ExpedienteMedico> registros = expedienteMedicoService.listarTodosLosRegistros();
+        return ResponseEntity.ok(registros);
     }
 
     @GetMapping("/{id}")
