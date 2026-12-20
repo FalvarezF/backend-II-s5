@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -30,11 +31,12 @@ public class ProductoController {
     @PostMapping
     @Operation(summary = "Crear un producto", description = "Agrega un producto al catálogo.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Producto creado")
+            @ApiResponse(responseCode = "201", description = "Producto creado")
     })
     public ResponseEntity<EntityModel<Producto>> agregarProducto(@RequestBody Producto producto) {
         Producto nuevoProducto = productoService.agregarProducto(producto);
-        return ResponseEntity.ok(toModel(nuevoProducto));
+        EntityModel<Producto> modelo = toModel(nuevoProducto);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")

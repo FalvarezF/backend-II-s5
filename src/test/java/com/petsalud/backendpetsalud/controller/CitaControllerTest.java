@@ -66,7 +66,7 @@ class CitaControllerTest {
                         .param("fechaHora", fechaHora.toString())
                         .param("motivo", "Control"))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", containsString("/api/citas/12")))
+                .andExpect(header().string("Location", "http://localhost/api/citas/12"))
                 .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/citas/12"));
     }
 

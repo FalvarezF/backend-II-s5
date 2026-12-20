@@ -29,6 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,7 +63,8 @@ class MascotaControllerTest {
         mockMvc.perform(post("/api/mascotas/propietario/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Luna\",\"especie\":\"Canina\"}"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/mascotas/10"))
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.nombre").value("Luna"))
                 .andExpect(jsonPath("$.especie").value("Canina"))

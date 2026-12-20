@@ -54,7 +54,7 @@ class UsuarioRegistroAutenticacionTest {
                                   "notificaciones": []
                                 }
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 
     @Test

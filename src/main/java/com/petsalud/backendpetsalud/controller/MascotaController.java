@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ProblemDetail;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -35,7 +36,7 @@ public class MascotaController {
     @Operation(summary = "Registrar una mascota",
             description = "Registra una mascota para el propietario indicado.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Mascota registrada"),
+            @ApiResponse(responseCode = "201", description = "Mascota registrada"),
             @ApiResponse(responseCode = "409", description = "La mascota entra en conflicto con datos existentes",
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
@@ -43,7 +44,8 @@ public class MascotaController {
     public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @PathVariable Long propietarioId, @RequestBody Mascota mascota) {
         Mascota nuevaMascota = mascotaService.registrarMascota(mascota, propietarioId);
-        return ResponseEntity.ok(toModel(nuevaMascota));
+        EntityModel<Mascota> modelo = toModel(nuevaMascota);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")
