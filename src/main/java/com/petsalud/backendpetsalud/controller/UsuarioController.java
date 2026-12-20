@@ -12,6 +12,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,6 +47,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
     })
     @SecurityRequirement(name = "bearerAuth")
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#id)")
     public ResponseEntity<EntityModel<Usuario>> obtenerUsuarioPorId(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id)
                 .map(this::toModel)
@@ -59,6 +61,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "200", description = "Usuario actualizado")
     })
     @SecurityRequirement(name = "bearerAuth")
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#id)")
     public ResponseEntity<EntityModel<Usuario>> actualizarUsuario(
             @PathVariable Long id, @RequestBody Usuario usuario) {
         Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);

@@ -16,6 +16,11 @@ public class UsuarioDetails implements UserDetails {
         this.usuario = usuario;
     }
 
+    /** Id del usuario autenticado; se usa para validar que un cliente acceda solo a sus datos. */
+    public Long getId() {
+        return usuario.getId();
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Collections.singleton(new SimpleGrantedAuthority(usuario.getRol().name()));

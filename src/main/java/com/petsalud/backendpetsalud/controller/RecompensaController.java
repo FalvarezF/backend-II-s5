@@ -12,6 +12,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -46,6 +47,7 @@ public class RecompensaController {
             @ApiResponse(responseCode = "200", description = "Recompensa encontrada"),
             @ApiResponse(responseCode = "404", description = "Recompensa no encontrada")
     })
+    @PreAuthorize("@acceso.puedeAccederARecompensa(#id)")
     public ResponseEntity<EntityModel<Recompensa>> obtenerRecompensaPorId(@PathVariable Long id) {
         return recompensaService.obtenerRecompensaPorId(id)
                 .map(this::toModel)
@@ -59,6 +61,7 @@ public class RecompensaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Recompensas obtenidas")
     })
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarRecompensasPorUsuario(
             @PathVariable Long usuarioId) {
         List<Recompensa> recompensas = recompensaService.listarRecompensasPorUsuario(usuarioId);

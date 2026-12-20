@@ -5,6 +5,7 @@ import com.petsalud.backendpetsalud.exception.RecursoNoEncontradoException;
 import com.petsalud.backendpetsalud.service.CitaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,6 +48,7 @@ public class CitaController {
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping
+    @PreAuthorize("@acceso.puedeAccederAMascota(#mascotaId)")
     public ResponseEntity<EntityModel<Cita>> agendarCita(
             @RequestParam Long mascotaId,
             @RequestParam Long veterinarioId,
@@ -84,6 +86,7 @@ public class CitaController {
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
    @GetMapping("/{id}")
+    @PreAuthorize("@acceso.puedeAccederACita(#id)")
     public ResponseEntity<EntityModel<Cita>> obtenerCitaPorId(@PathVariable Long id) {
         Cita cita = citaService.obtenerCitaPorId(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cita no encontrada"));
@@ -115,6 +118,7 @@ public class CitaController {
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @DeleteMapping("/{id}")
+    @PreAuthorize("@acceso.puedeAccederACita(#id)")
     public ResponseEntity<Void> cancelarCita(@PathVariable Long id) {
         citaService.cancelarCita(id);
         return ResponseEntity.noContent().build();
@@ -128,6 +132,7 @@ public class CitaController {
             @ApiResponse(responseCode = "200", description = "Citas de la mascota obtenidas")
     })
     @GetMapping("/mascota/{mascotaId}")
+    @PreAuthorize("@acceso.puedeAccederAMascota(#mascotaId)")
     public ResponseEntity<CollectionModel<EntityModel<Cita>>> listarCitasPorMascota(@PathVariable Long mascotaId) {
         List<Cita> citas = citaService.listarCitasPorMascota(mascotaId);
         Link self = linkTo(methodOn(CitaController.class).listarCitasPorMascota(mascotaId)).withSelfRel();

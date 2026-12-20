@@ -12,6 +12,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -46,6 +47,7 @@ public class NotificacionController {
             @ApiResponse(responseCode = "200", description = "Notificación encontrada"),
             @ApiResponse(responseCode = "404", description = "Notificación no encontrada")
     })
+    @PreAuthorize("@acceso.puedeAccederANotificacion(#id)")
     public ResponseEntity<EntityModel<Notificacion>> obtenerNotificacionPorId(@PathVariable Long id) {
         return notificacionService.obtenerNotificacionPorId(id)
                 .map(this::toModel)
@@ -59,6 +61,7 @@ public class NotificacionController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Notificaciones obtenidas")
     })
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesPorUsuario(
             @PathVariable Long usuarioId) {
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesPorUsuario(usuarioId);
@@ -73,6 +76,7 @@ public class NotificacionController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Notificaciones no leídas obtenidas")
     })
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> listarNotificacionesNoLeidas(
             @PathVariable Long usuarioId) {
         List<Notificacion> notificaciones = notificacionService.listarNotificacionesNoLeidas(usuarioId);
@@ -87,6 +91,7 @@ public class NotificacionController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Notificación marcada como leída")
     })
+    @PreAuthorize("@acceso.puedeAccederANotificacion(#id)")
     public ResponseEntity<Void> marcarComoLeida(@PathVariable Long id) {
         notificacionService.marcarComoLeida(id);
         return ResponseEntity.noContent().build();
@@ -98,6 +103,7 @@ public class NotificacionController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Notificación eliminada")
     })
+    @PreAuthorize("@acceso.puedeAccederANotificacion(#id)")
     public ResponseEntity<Void> eliminarNotificacion(@PathVariable Long id) {
         notificacionService.eliminarNotificacion(id);
         return ResponseEntity.noContent().build();
