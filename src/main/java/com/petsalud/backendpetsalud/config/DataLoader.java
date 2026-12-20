@@ -2,6 +2,9 @@ package com.petsalud.backendpetsalud.config;
 
 import com.petsalud.backendpetsalud.entity.*;
 import com.petsalud.backendpetsalud.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,24 +14,36 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Datos de prueba para Swagger UI y Postman (H2 en memoria se vacía al reiniciar). */
+/**
+ * Datos de prueba para Swagger UI y Postman (H2 en memoria se vacía al reiniciar).
+ * La contraseña de los usuarios de prueba no está en el código: se lee de la variable
+ * de entorno SEED_PASSWORD (común a los tres usuarios). Si no existe, no se cargan datos de prueba.
+ */
 @Configuration
 public class DataLoader {
+
+    private static final Logger log = LoggerFactory.getLogger(DataLoader.class);
 
     @Bean
     CommandLineRunner cargarDatos(UsuarioRepository usuarios, MascotaRepository mascotas,
                                   CitaRepository citas, ExpedienteMedicoRepository expedientes,
                                   ProductoRepository productos, VentaRepository ventas,
-                                  PasswordEncoder encoder) {
+                                  PasswordEncoder encoder,
+                                  @Value("${petsalud.seed.password}") String claveSemilla) {
         return args -> {
             if (usuarios.count() > 0) return;
+            if (claveSemilla.isBlank()) {
+                log.warn("SEED_PASSWORD no está definida: no se cargan los datos de prueba.");
+                return;
+            }
 
+            // Se cifra por separado para cada usuario: BCrypt genera un hash distinto cada vez.
             Usuario admin = usuarios.save(Usuario.builder().email("admin@petsalud.cl")
-                    .password(encoder.encode("-Mz!AaSnY8s8FDBqns")).nombre("Ana").apellido("Admin").rol(Rol.ADMIN).build());
+                    .password(encoder.encode(claveSemilla)).nombre("Ana").apellido("Admin").rol(Rol.ADMIN).build());
             Usuario vet = usuarios.save(Usuario.builder().email("vet@petsalud.cl")
-                    .password(encoder.encode("!#b7OAWsKtvRs?18Hd")).nombre("Víctor").apellido("Veterinario").rol(Rol.VETERINARIO).build());
+                    .password(encoder.encode(claveSemilla)).nombre("Víctor").apellido("Veterinario").rol(Rol.VETERINARIO).build());
             Usuario cliente = usuarios.save(Usuario.builder().email("cliente@petsalud.cl")
-                    .password(encoder.encode("r6geCVadw@aS4ij7+Z")).nombre("Carla").apellido("Cliente").rol(Rol.CLIENTE).build());
+                    .password(encoder.encode(claveSemilla)).nombre("Carla").apellido("Cliente").rol(Rol.CLIENTE).build());
 
             Mascota luna = mascotas.save(Mascota.builder().nombre("Luna").especie("Canina")
                     .raza("Mestiza").sexo("Hembra").propietario(cliente).build());
@@ -49,6 +64,8 @@ public class DataLoader {
 
             ventas.save(Venta.builder().usuario(cliente).productos(List.of(alimento))
                     .fecha(LocalDateTime.now().withNano(0)).total(alimento.getPrecio()).build());
+
+            log.info("Datos de prueba cargados: admin@, vet@ y cliente@petsalud.cl (clave = SEED_PASSWORD).");
         };
     }
 }
