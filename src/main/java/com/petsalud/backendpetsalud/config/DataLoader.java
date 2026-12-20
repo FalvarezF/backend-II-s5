@@ -24,11 +24,11 @@ public class DataLoader {
             if (usuarios.count() > 0) return;
 
             Usuario admin = usuarios.save(Usuario.builder().email("admin@petsalud.cl")
-                    .password(encoder.encode("Admin123")).nombre("Ana").apellido("Admin").rol(Rol.ADMIN).build());
+                    .password(encoder.encode("-Mz!AaSnY8s8FDBqns")).nombre("Ana").apellido("Admin").rol(Rol.ADMIN).build());
             Usuario vet = usuarios.save(Usuario.builder().email("vet@petsalud.cl")
-                    .password(encoder.encode("Vet12345")).nombre("Víctor").apellido("Veterinario").rol(Rol.VETERINARIO).build());
+                    .password(encoder.encode("!#b7OAWsKtvRs?18Hd")).nombre("Víctor").apellido("Veterinario").rol(Rol.VETERINARIO).build());
             Usuario cliente = usuarios.save(Usuario.builder().email("cliente@petsalud.cl")
-                    .password(encoder.encode("Cliente123")).nombre("Carla").apellido("Cliente").rol(Rol.CLIENTE).build());
+                    .password(encoder.encode("r6geCVadw@aS4ij7+Z")).nombre("Carla").apellido("Cliente").rol(Rol.CLIENTE).build());
 
             Mascota luna = mascotas.save(Mascota.builder().nombre("Luna").especie("Canina")
                     .raza("Mestiza").sexo("Hembra").propietario(cliente).build());
