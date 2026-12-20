@@ -4,18 +4,22 @@ import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
+import com.petsalud.backendpetsalud.security.JwtService;
 import com.petsalud.backendpetsalud.security.SecurityConfig;
+import com.petsalud.backendpetsalud.security.UsuarioDetails;
 import com.petsalud.backendpetsalud.security.UsuarioDetailsService;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Base64;
 import java.util.Optional;
 
 import static org.mockito.Mockito.verify;
@@ -30,13 +34,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ExpedienteMedicoAutenticacionTest {
 
     private static final String EMAIL = "veterinario@example.test";
-    private static final String CONTRASENA = "ClaveDePrueba123";
 
     @Autowired
     private MockMvc mvc;
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
+    private JwtService jwtService;
+
+    @Value("${jwt.secret}")
+    private String secreto;
 
     @MockBean
     private UsuarioRepository usuarioRepository;
@@ -44,12 +50,14 @@ class ExpedienteMedicoAutenticacionTest {
     @MockBean
     private ExpedienteMedicoService expedienteMedicoService;
 
+    private Usuario veterinario;
+
     @BeforeEach
     void preparaVeterinarioRegistrado() {
-        Usuario veterinario = Usuario.builder()
+        veterinario = Usuario.builder()
                 .id(1L)
                 .email(EMAIL)
-                .password(passwordEncoder.encode(CONTRASENA))
+                .password("no-se-usa-con-jwt")
                 .rol(Rol.VETERINARIO)
                 .build();
 
@@ -57,19 +65,49 @@ class ExpedienteMedicoAutenticacionTest {
     }
 
     @Test
-    void aceptaCredencialesValidas() throws Exception {
+    void aceptaUnTokenValido() throws Exception {
         when(expedienteMedicoService.obtenerRegistroPorId(1L))
                 .thenReturn(Optional.of(ExpedienteMedico.builder().id(1L).build()));
+        String token = jwtService.generarToken(new UsuarioDetails(veterinario));
 
-        mvc.perform(get("/api/expedientes/1").with(httpBasic(EMAIL, CONTRASENA)))
+        mvc.perform(get("/api/expedientes/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk());
 
         verify(expedienteMedicoService).obtenerRegistroPorId(1L);
     }
 
     @Test
-    void rechazaUnaContrasenaIncorrecta() throws Exception {
-        mvc.perform(get("/api/expedientes/1").with(httpBasic(EMAIL, "ClaveIncorrecta")))
+    void rechazaUnTokenMalFormado() throws Exception {
+        mvc.perform(get("/api/expedientes/1").header(HttpHeaders.AUTHORIZATION, "Bearer token-falso"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(expedienteMedicoService);
+    }
+
+    @Test
+    void rechazaUnTokenFirmadoConOtraClave() throws Exception {
+        String otraClave = Base64.getEncoder().encodeToString(new byte[64]);
+        String token = new JwtService(otraClave, 60_000).generarToken(new UsuarioDetails(veterinario));
+
+        mvc.perform(get("/api/expedientes/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(expedienteMedicoService);
+    }
+
+    @Test
+    void rechazaUnTokenExpirado() throws Exception {
+        String token = new JwtService(secreto, -1_000).generarToken(new UsuarioDetails(veterinario));
+
+        mvc.perform(get("/api/expedientes/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(expedienteMedicoService);
+    }
+
+    @Test
+    void yaNoAceptaHttpBasic() throws Exception {
+        mvc.perform(get("/api/expedientes/1").with(httpBasic(EMAIL, "cualquier-clave")))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(expedienteMedicoService);

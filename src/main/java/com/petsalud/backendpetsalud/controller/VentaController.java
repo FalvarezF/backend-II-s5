@@ -21,7 +21,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/ventas")
 @Tag(name = "Ventas", description = "Registro y consulta de ventas. Las representaciones con contenido enlazan con el usuario y los productos asociados.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class VentaController {
 
     @Autowired

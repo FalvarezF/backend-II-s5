@@ -40,10 +40,10 @@ El proyecto incluye el wrapper de Maven, por lo que no es necesario instalar Mav
 
 ## Ejecutar la aplicación
 
-En Windows:
+En Windows (`SEED_PASSWORD` es la clave de los usuarios de prueba `admin@petsalud.cl`, `vet@petsalud.cl` y `cliente@petsalud.cl`):
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+$env:SEED_PASSWORD="<clave>"; .\mvnw.cmd spring-boot:run
 ```
 
 Al iniciar localmente en el puerto predeterminado, la documentación queda disponible en:
@@ -51,7 +51,7 @@ Al iniciar localmente en el puerto predeterminado, la documentación queda dispo
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
-Spring Security permite el acceso a Swagger UI y `/v3/api-docs/**`, así como a `POST /api/usuarios/registro` y `/api/login`. Las demás rutas de recursos implementadas requieren autenticación HTTP Basic. La consulta de expedientes también exige autoridad `VETERINARIO` o `ADMIN`.
+Spring Security permite el acceso a Swagger UI y `/v3/api-docs/**`, así como a `POST /api/usuarios/registro` y `POST /api/auth/login`. Las demás rutas de recursos implementadas requieren un token JWT en el encabezado `Authorization: Bearer <token>`. La consulta de expedientes también exige autoridad `VETERINARIO` o `ADMIN`.
 
 ## OpenAPI y HATEOAS
 
