@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -32,12 +33,13 @@ public class RecompensaController {
     @Operation(summary = "Agregar una recompensa",
             description = "Registra una recompensa para el usuario indicado.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Recompensa registrada")
+            @ApiResponse(responseCode = "201", description = "Recompensa registrada")
     })
     public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(
             @PathVariable Long usuarioId, @RequestBody Recompensa recompensa) {
         Recompensa nuevaRecompensa = recompensaService.agregarRecompensa(usuarioId, recompensa);
-        return ResponseEntity.ok(toModel(nuevaRecompensa));
+        EntityModel<Recompensa> modelo = toModel(nuevaRecompensa);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")

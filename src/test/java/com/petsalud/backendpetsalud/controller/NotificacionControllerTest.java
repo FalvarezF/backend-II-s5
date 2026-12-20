@@ -24,6 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -48,13 +49,14 @@ class NotificacionControllerTest {
     }
 
     @Test
-    void enviarNotificacionDevuelveLaNotificacionConEnlaces() throws Exception {
+    void enviarNotificacionDevuelve201ConLocationYEnlaces() throws Exception {
         when(notificacionService.enviarNotificacion(eq(3L), any(Notificacion.class))).thenReturn(notificacion);
 
         mockMvc.perform(post("/api/notificaciones/usuario/3")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"mensaje\":\"Vacuna pendiente\",\"tipo\":\"Recordatorio\"}"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "http://localhost/api/notificaciones/5"))
                 .andExpect(jsonPath("$.id").value(5))
                 .andExpect(jsonPath("$.links[0].rel").value("self"))
                 .andExpect(jsonPath("$.links[0].href").value("http://localhost/api/notificaciones/5"))

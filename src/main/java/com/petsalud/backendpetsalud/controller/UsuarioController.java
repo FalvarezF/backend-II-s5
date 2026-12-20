@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -32,12 +33,13 @@ public class UsuarioController {
     @Operation(summary = "Registrar un usuario",
             description = "Crea una cuenta de usuario. Este endpoint no requiere autenticación.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Usuario registrado"),
+            @ApiResponse(responseCode = "201", description = "Usuario registrado"),
             @ApiResponse(responseCode = "400", description = "Datos de registro inválidos")
     })
     public ResponseEntity<EntityModel<Usuario>> registrarUsuario(@RequestBody Usuario usuario) {
         Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);
-        return ResponseEntity.ok(toModel(nuevoUsuario));
+        EntityModel<Usuario> modelo = toModel(nuevoUsuario);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")

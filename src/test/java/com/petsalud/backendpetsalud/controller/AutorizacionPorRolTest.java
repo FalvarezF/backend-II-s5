@@ -142,7 +142,7 @@ class AutorizacionPorRolTest {
         String registro = "{\"descripcion\":\"Control\",\"diagnostico\":\"Sana\",\"tratamiento\":\"Ninguno\"}";
         String url = "/api/expedientes?mascotaId=" + mascotaCliente.getId() + "&veterinarioId=" + vet.getId();
         como(tokenVet, post(url).contentType(MediaType.APPLICATION_JSON).content(registro))
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().isCreated());
         como(tokenCliente, post(url).contentType(MediaType.APPLICATION_JSON).content(registro))
                 .andExpect(status().isForbidden());
     }
@@ -184,7 +184,7 @@ class AutorizacionPorRolTest {
     void soloElAdminAdministraElInventario() throws Exception {
         String nuevo = "{\"nombre\":\"Collar test\",\"precio\":5000,\"stock\":5,\"categoria\":\"Accesorios\"}";
         como(tokenAdmin, post("/api/productos").contentType(MediaType.APPLICATION_JSON).content(nuevo))
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().isCreated());
         como(tokenVet, post("/api/productos").contentType(MediaType.APPLICATION_JSON).content(nuevo))
                 .andExpect(status().isForbidden());
         como(tokenCliente, post("/api/productos").contentType(MediaType.APPLICATION_JSON).content(nuevo))
@@ -206,7 +206,7 @@ class AutorizacionPorRolTest {
         String carrito = "[" + producto.getId() + "]";
         como(tokenCliente, post("/api/ventas").param("usuarioId", cliente.getId().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(carrito))
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().isCreated());
         como(tokenCliente, post("/api/ventas").param("usuarioId", otroCliente.getId().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(carrito))
                 .andExpect(status().isForbidden());
@@ -249,7 +249,7 @@ class AutorizacionPorRolTest {
                 .andExpect(status().isForbidden());
         como(tokenAdmin, post("/api/recompensas/usuario/" + cliente.getId())
                 .contentType(MediaType.APPLICATION_JSON).content(puntos))
-                .andExpect(status().is2xxSuccessful());
+                .andExpect(status().isCreated());
     }
 
     // ---------- Utilidades ----------

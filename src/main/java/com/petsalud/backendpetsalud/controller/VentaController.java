@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -32,14 +33,15 @@ public class VentaController {
     @Operation(summary = "Registrar una venta",
             description = "Registra una venta para un usuario usando los identificadores de los productos.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Venta registrada")
+            @ApiResponse(responseCode = "201", description = "Venta registrada")
     })
     @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<EntityModel<Venta>> realizarVenta(
             @RequestParam Long usuarioId,
             @RequestBody List<Long> productosIds) {
         Venta nuevaVenta = ventaService.realizarVenta(usuarioId, productosIds);
-        return ResponseEntity.ok(toModel(nuevaVenta));
+        EntityModel<Venta> modelo = toModel(nuevaVenta);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")

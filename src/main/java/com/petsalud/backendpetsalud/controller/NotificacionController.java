@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -32,12 +33,13 @@ public class NotificacionController {
     @Operation(summary = "Enviar una notificación",
             description = "Crea una notificación para el usuario indicado.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Notificación creada")
+            @ApiResponse(responseCode = "201", description = "Notificación creada")
     })
     public ResponseEntity<EntityModel<Notificacion>> enviarNotificacion(
             @PathVariable Long usuarioId, @RequestBody Notificacion notificacion) {
         Notificacion nuevaNotificacion = notificacionService.enviarNotificacion(usuarioId, notificacion);
-        return ResponseEntity.ok(toModel(nuevaNotificacion));
+        EntityModel<Notificacion> modelo = toModel(nuevaNotificacion);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @GetMapping("/{id}")

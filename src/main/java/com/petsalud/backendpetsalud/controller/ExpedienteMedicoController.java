@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
@@ -32,7 +33,7 @@ public class ExpedienteMedicoController {
     @Operation(summary = "Crear un expediente médico",
             description = "Registra un expediente asociado a una mascota y al veterinario responsable.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Expediente creado"),
+            @ApiResponse(responseCode = "201", description = "Expediente creado"),
             @ApiResponse(responseCode = "400", description = "Datos o parámetros inválidos")
     })
     @PostMapping
@@ -41,7 +42,8 @@ public class ExpedienteMedicoController {
             @RequestParam Long veterinarioId,
             @RequestBody ExpedienteMedico registro) {
         ExpedienteMedico nuevoRegistro = expedienteMedicoService.agregarRegistro(mascotaId, veterinarioId, registro);
-        return ResponseEntity.ok(toModel(nuevoRegistro));
+        EntityModel<ExpedienteMedico> modelo = toModel(nuevoRegistro);
+        return ResponseEntity.created(modelo.getRequiredLink(IanaLinkRelations.SELF).toUri()).body(modelo);
     }
 
     @Operation(
