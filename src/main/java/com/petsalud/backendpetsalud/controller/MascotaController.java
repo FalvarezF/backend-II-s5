@@ -24,7 +24,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/mascotas")
 @Tag(name = "Mascotas", description = "Registro y administración de mascotas. Las representaciones con contenido enlazan con el propietario, las citas y los expedientes.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class MascotaController {
 
     @Autowired

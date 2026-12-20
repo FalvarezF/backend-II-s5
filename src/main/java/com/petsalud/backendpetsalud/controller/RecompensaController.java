@@ -21,7 +21,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/recompensas")
 @Tag(name = "Recompensas", description = "Gestión de puntos y recompensas. Las representaciones con contenido enlazan con el usuario asociado.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class RecompensaController {
 
     @Autowired

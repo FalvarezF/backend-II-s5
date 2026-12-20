@@ -30,7 +30,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/citas")
 @Tag(name = "Citas", description = "Agendamiento y seguimiento de citas veterinarias. Las representaciones con contenido enlazan con la mascota, sus expedientes y el veterinario.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class CitaController {
 
     @Autowired

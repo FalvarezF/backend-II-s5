@@ -45,7 +45,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "200", description = "Usuario encontrado"),
             @ApiResponse(responseCode = "404", description = "Usuario no encontrado")
     })
-    @SecurityRequirement(name = "basicAuth")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<EntityModel<Usuario>> obtenerUsuarioPorId(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id)
                 .map(this::toModel)
@@ -58,7 +58,7 @@ public class UsuarioController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Usuario actualizado")
     })
-    @SecurityRequirement(name = "basicAuth")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<EntityModel<Usuario>> actualizarUsuario(
             @PathVariable Long id, @RequestBody Usuario usuario) {
         Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
@@ -70,7 +70,7 @@ public class UsuarioController {
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Usuario eliminado")
     })
-    @SecurityRequirement(name = "basicAuth")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id) {
         usuarioService.eliminarUsuario(id);
         return ResponseEntity.noContent().build();
@@ -81,7 +81,7 @@ public class UsuarioController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Usuarios obtenidos")
     })
-    @SecurityRequirement(name = "basicAuth")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<CollectionModel<EntityModel<Usuario>>> listarUsuarios() {
         List<Usuario> usuarios = usuarioService.listarUsuarios();
         Link self = linkTo(methodOn(UsuarioController.class).listarUsuarios()).withSelfRel();

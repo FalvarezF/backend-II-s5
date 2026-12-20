@@ -21,7 +21,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/productos")
 @Tag(name = "Productos", description = "Administración y consulta del catálogo. Las representaciones con contenido enlazan con el producto y la colección.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class ProductoController {
 
     @Autowired

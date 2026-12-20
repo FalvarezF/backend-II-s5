@@ -15,10 +15,12 @@ import org.springframework.context.annotation.Configuration;
         )
 )
 @SecurityScheme(
-        name = "basicAuth",
+        name = "bearerAuth",
         type = SecuritySchemeType.HTTP,
-        scheme = "basic",
-        description = "Autenticación HTTP Basic. Las credenciales se envían en cada solicitud protegida."
+        scheme = "bearer",
+        bearerFormat = "JWT",
+        description = "Token JWT. Obténgalo en POST /api/auth/login y péguelo en Authorize (sin la palabra Bearer). "
+                + "Se envía en cada solicitud protegida como Authorization: Bearer <token>."
 )
 public class OpenApiConfig {
 }

@@ -23,7 +23,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/expedientes")
 @Tag(name = "Expedientes médicos", description = "Registro y consulta de diagnósticos, tratamientos y observaciones. Las representaciones con contenido enlazan con la mascota, sus citas y el veterinario.")
-@SecurityRequirement(name = "basicAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class ExpedienteMedicoController {
 
     @Autowired
