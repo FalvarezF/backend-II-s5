@@ -15,6 +15,7 @@ import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -38,6 +39,7 @@ public class MascotaController {
             @ApiResponse(responseCode = "409", description = "La mascota entra en conflicto con datos existentes",
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
+    @PreAuthorize("@acceso.esPersonalOMismoUsuario(#propietarioId)")
     public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @PathVariable Long propietarioId, @RequestBody Mascota mascota) {
         Mascota nuevaMascota = mascotaService.registrarMascota(mascota, propietarioId);
@@ -51,6 +53,7 @@ public class MascotaController {
             @ApiResponse(responseCode = "200", description = "Mascota encontrada"),
             @ApiResponse(responseCode = "404", description = "Mascota no encontrada")
     })
+    @PreAuthorize("@acceso.puedeAccederAMascota(#id)")
     public ResponseEntity<EntityModel<Mascota>> obtenerMascotaPorId(@PathVariable Long id) {
         return mascotaService.obtenerMascotaPorId(id)
                 .map(this::toModel)
@@ -66,6 +69,7 @@ public class MascotaController {
             @ApiResponse(responseCode = "409", description = "La actualización entra en conflicto con datos existentes",
                     content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
+    @PreAuthorize("@acceso.puedeAccederAMascota(#id)")
     public ResponseEntity<EntityModel<Mascota>> actualizarMascota(
             @PathVariable Long id, @RequestBody Mascota mascota) {
         Mascota mascotaActualizada = mascotaService.actualizarMascota(id, mascota);
@@ -89,6 +93,7 @@ public class MascotaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Mascotas del propietario obtenidas")
     })
+    @PreAuthorize("@acceso.esPersonalOMismoUsuario(#propietarioId)")
     public ResponseEntity<CollectionModel<EntityModel<Mascota>>> listarMascotasPorPropietario(
             @PathVariable Long propietarioId) {
         List<Mascota> mascotas = mascotaService.listarMascotasPorPropietario(propietarioId);

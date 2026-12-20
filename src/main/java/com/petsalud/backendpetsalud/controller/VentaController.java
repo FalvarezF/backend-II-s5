@@ -12,6 +12,7 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -33,6 +34,7 @@ public class VentaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Venta registrada")
     })
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<EntityModel<Venta>> realizarVenta(
             @RequestParam Long usuarioId,
             @RequestBody List<Long> productosIds) {
@@ -46,6 +48,7 @@ public class VentaController {
             @ApiResponse(responseCode = "200", description = "Venta encontrada"),
             @ApiResponse(responseCode = "404", description = "Venta no encontrada")
     })
+    @PreAuthorize("@acceso.puedeAccederAVenta(#id)")
     public ResponseEntity<EntityModel<Venta>> obtenerVentaPorId(@PathVariable Long id) {
         return ventaService.obtenerVentaPorId(id)
                 .map(this::toModel)
@@ -59,6 +62,7 @@ public class VentaController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Ventas del usuario obtenidas")
     })
+    @PreAuthorize("@acceso.esAdminOMismoUsuario(#usuarioId)")
     public ResponseEntity<CollectionModel<EntityModel<Venta>>> listarVentasPorUsuario(
             @PathVariable Long usuarioId) {
         List<Venta> ventas = ventaService.listarVentasPorUsuario(usuarioId);

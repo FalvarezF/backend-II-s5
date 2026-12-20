@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,12 +25,19 @@ import java.io.IOException;
  * Seguridad sin estado con JWT.
  * - Rutas públicas: Swagger/OpenAPI, /error, POST /api/auth/login y POST /api/usuarios/registro.
  * - El resto exige el encabezado "Authorization: Bearer <token>" (ver JwtAuthenticationFilter).
+ * - Autorización por rol (ADMIN, VETERINARIO, CLIENTE) en las reglas de rutas de abajo; la
+ *   pertenencia de los datos ("un cliente solo ve lo suyo") se valida con @PreAuthorize y ControlAcceso.
  * - CSRF desactivado: el token viaja en un encabezado, no en una cookie, así que no aplica.
  * - HTTP Basic y formulario de login desactivados.
  */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
+
+    private static final String ADMIN = "ADMIN";
+    private static final String VETERINARIO = "VETERINARIO";
+    private static final String CLIENTE = "CLIENTE";
 
     @Autowired
     private UsuarioDetailsService usuarioDetailsService;
@@ -58,10 +66,39 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/registro").permitAll()
-                        .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
-                        .requestMatchers("/api/veterinario/**").hasAnyAuthority("VETERINARIO", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/expedientes/**")
-                        .hasAnyAuthority("VETERINARIO", "ADMIN")
+
+                        // Usuarios: los datos personales de todos solo los ve el administrador.
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.DELETE, "/api/usuarios/**").hasAuthority(ADMIN)
+
+                        // Expedientes clínicos (datos sensibles): solo personal clínico; eliminar, solo admin.
+                        .requestMatchers(HttpMethod.DELETE, "/api/expedientes/**").hasAuthority(ADMIN)
+                        .requestMatchers("/api/expedientes/**").hasAnyAuthority(VETERINARIO, ADMIN)
+
+                        // Mascotas: eliminar, solo admin (el resto se valida por pertenencia).
+                        .requestMatchers(HttpMethod.DELETE, "/api/mascotas/**").hasAuthority(ADMIN)
+
+                        // Citas: la agenda completa y el cambio de estado son del personal clínico.
+                        .requestMatchers(HttpMethod.GET, "/api/citas", "/api/citas/entre-fechas",
+                                "/api/citas/veterinario/**").hasAnyAuthority(VETERINARIO, ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/citas/*/estado").hasAnyAuthority(VETERINARIO, ADMIN)
+
+                        // Inventario: el catálogo es visible para todos; administrarlo, solo admin.
+                        .requestMatchers(HttpMethod.GET, "/api/productos/stock-bajo").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**").authenticated()
+                        .requestMatchers("/api/productos/**").hasAuthority(ADMIN)
+
+                        // Ventas: compra el cliente (o el admin en caja); el listado completo, solo admin.
+                        .requestMatchers(HttpMethod.POST, "/api/ventas").hasAnyAuthority(CLIENTE, ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/ventas").hasAuthority(ADMIN)
+
+                        // Fidelización: asignar o quitar puntos, solo admin.
+                        .requestMatchers(HttpMethod.POST, "/api/recompensas/**").hasAuthority(ADMIN)
+                        .requestMatchers(HttpMethod.DELETE, "/api/recompensas/**").hasAuthority(ADMIN)
+
+                        // Notificaciones (promociones, recordatorios de salud): las envía el personal.
+                        .requestMatchers(HttpMethod.POST, "/api/notificaciones/**").hasAnyAuthority(VETERINARIO, ADMIN)
+
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
